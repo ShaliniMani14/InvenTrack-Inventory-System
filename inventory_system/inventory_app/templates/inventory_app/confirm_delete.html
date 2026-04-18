@@ -1,0 +1,40 @@
+{% extends 'inventory_app/base.html' %}
+{% block title %}Delete {{ type }} — InvenTrack{% endblock %}
+{% block page_title %}Confirm Delete{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+    <div class="card border-danger" style="border-width:1.5px!important">
+      <div class="card-header" style="background:#fff5f5;color:#991b1b;border-bottom:1px solid #fecaca">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Deletion
+      </div>
+      <div class="card-body p-5 text-center">
+        <div style="width:64px;height:64px;background:#fff5f5;border-radius:50%;
+                    display:flex;align-items:center;justify-content:center;
+                    margin:0 auto 20px;font-size:28px;color:#f05252">
+          <i class="bi bi-trash3"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Delete {{ type }}</h5>
+        <p class="text-muted mb-1">Are you sure you want to delete:</p>
+        <p class="fw-semibold fs-5 mb-3">"{{ object }}"</p>
+        <div class="alert alert-warning text-start" style="font-size:13px">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          This action <strong>cannot be undone</strong>. All associated data may also be affected.
+        </div>
+        <div class="d-flex gap-3 justify-content-center mt-4">
+          <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger px-4">
+              <i class="bi bi-trash me-2"></i>Yes, Delete
+            </button>
+          </form>
+          <a href="javascript:history.back()" class="btn btn-outline-secondary px-4">
+            Cancel
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'inventory_app/base.html' %}
+{% block title %}{{ product.name }} — InvenTrack{% endblock %}
+{% block page_title %}Product Detail{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ product.name }}</h1>
+    <p>
+      {% if product.category %}{{ product.category.name }} •{% endif %}
+      Added {{ product.created_at|date:"M d, Y" }}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'product_edit' product.pk %}" class="btn btn-outline-primary">
+      <i class="bi bi-pencil me-2"></i>Edit
+    </a>
+    <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-2"></i>Back
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Product Info -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-info-circle me-2"></i>Product Info</div>
+      <div class="card-body p-4">
+        <div class="mb-3 text-center">
+          {% if product.quantity == 0 %}
+            <span class="badge-status badge-outstock" style="font-size:13px;padding:6px 16px">Out of Stock</span>
+          {% elif product.is_low_stock %}
+            <span class="badge-status badge-lowstock" style="font-size:13px;padding:6px 16px">Low Stock</span>
+          {% else %}
+            <span class="badge-status badge-instock" style="font-size:13px;padding:6px 16px">In Stock</span>
+          {% endif %}
+        </div>
+
+        <table class="table table-sm" style="font-size:14px">
+          <tr><td class="text-muted">Price</td><td class="fw-semibold">₹{{ product.price }}</td></tr>
+          <tr><td class="text-muted">Quantity</td>
+            <td class="fw-semibold {% if product.quantity == 0 %}text-danger{% elif product.is_low_stock %}text-warning{% endif %}">
+              {{ product.quantity }} units
+            </td>
+          </tr>
+          <tr><td class="text-muted">Category</td><td>{{ product.category|default:"—" }}</td></tr>
+          <tr><td class="text-muted">Supplier</td><td>{{ product.supplier|default:"—" }}</td></tr>
+          <tr><td class="text-muted">Total Value</td>
+            <td class="fw-semibold">₹{{ product.price|floatformat:2 }}</td>
+          </tr>
+        </table>
+
+        {% if product.description %}
+          <p style="font-size:13px;color:var(--text-secondary)">{{ product.description }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Stock Update -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-arrow-up-down me-2 text-primary"></i>Update Stock</div>
+      <div class="card-body p-4">
+        <form method="POST">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Quantity Change</label>
+            {{ stock_form.quantity }}
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px">
+              Use positive number to add, negative to reduce
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Notes</label>
+            {{ stock_form.notes }}
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-arrow-repeat me-2"></i>Update Stock
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction History -->
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-clock-history me-2"></i>Transaction History</span>
+        <a href="{% url 'record_sale' %}" class="btn btn-sm btn-primary">
+          <i class="bi bi-plus me-1"></i>New Transaction
+        </a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Quantity</th>
+              <th>Amount</th>
+              <th>Notes</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in transactions %}
+            <tr>
+              <td>
+                {% if t.transaction_type == 'SALE' %}
+                  <span class="badge-status badge-sale">Sale</span>
+                {% elif t.transaction_type == 'RESTOCK' %}
+                  <span class="badge-status badge-restock">Restock</span>
+                {% else %}
+                  <span class="badge-status badge-adjust">Adjustment</span>
+                {% endif %}
+              </td>
+              <td>{{ t.quantity }}</td>
+              <td>{% if t.total_price > 0 %}₹{{ t.total_price|floatformat:2 }}{% else %}—{% endif %}</td>
+              <td style="font-size:12px;color:var(--text-muted)">{{ t.notes|default:"—"|truncatechars:30 }}</td>
+              <td style="font-size:12px;color:var(--text-muted)">{{ t.date|date:"M d, Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No transactions yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
